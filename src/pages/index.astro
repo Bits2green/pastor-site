@@ -1,0 +1,162 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+import Hero from '../components/Hero.astro'
+import ImpactStats from '../components/ImpactStats.astro'
+import Carousel from '../components/Carousel.tsx'
+import NewsletterForm from '../components/NewsletterForm.tsx'
+import { sanityClient, queries } from '../sanity/config'
+
+// Fetch home page data from Sanity
+const data = await sanityClient.fetch(queries.home)
+const featuredSermons = await sanityClient.fetch(queries.featuredSermons)
+const featuredEvents = await sanityClient.fetch(queries.featuredEvents)
+const featuredBooks = await sanityClient.fetch(queries.featuredBooks)
+const featuredVideos = await sanityClient.fetch(queries.featuredVideos)
+
+function toCard(item: any, type: string) {
+  const base = {
+    title: item.title,
+    link: `/${type}s/${item.slug?.current || item.slug}`,
+    badge: item.featured ? 'Featured' : undefined,
+    badgeVariant: 'primary' as const,
+  }
+  if (type === 'sermon') {
+    return { ...base, meta: `${item.speaker} • ${new Date(item.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}`, description: item.description }
+  }
+  if (type === 'event') {
+    const dateStr = new Date(item.startDate).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+    return { ...base, meta: `${item.isOnline ? 'Online' : item.location} • ${dateStr}`, description: item.description }
+  }
+  if (type === 'book') {
+    return { ...base, meta: item.subtitle || 'By Samuel Macharia', description: item.description }
+  }
+  if (type === 'video') {
+    return { ...base, meta: `${item.duration} • ${item.series || 'Standalone'}`, description: item.description }
+  }
+  return base
+}
+---
+
+<BaseLayout title={data?.siteTitle || 'Pastor Samuel Macharia Ministries'} description="Resources, sermons, books, and events for spiritual growth.">
+  <Header slot="header" siteTitle={data?.siteTitle || 'Pastor Samuel Macharia Ministries'} logo={data?.logo} navPages={[]} />
+
+  <Hero featured={data?.heroFeatured} ctas={data?.heroCTAs} />
+
+  <ImpactStats
+    stats={data?.impactStats}
+    backgroundImage={data?.impactBackgroundImage}
+    donateCTA={data?.donateCTA}
+    donateUrl={data?.donateUrl}
+  />
+
+  <!-- Featured Sermons Carousel -->
+  <section class="section" aria-labelledby="sermons-heading">
+    <div class="container">
+      <div class="section-header" style="text-align: left;">
+        <h2 id="sermons-heading">Latest Sermons</h2>
+        <a href="/sermons" class="btn btn-outline btn-sm">View All</a>
+      </div>
+      <Carousel
+        client:visible
+        cards={featuredSermons.map((s: any) => toCard(s, 'sermon'))}
+        viewAllLink="/sermons"
+      />
+    </div>
+  </section>
+
+  <!-- Events Carousel -->
+  <section class="section" style="background: var(--bg-elevated);" aria-labelledby="events-heading">
+    <div class="container">
+      <div class="section-header" style="text-align: left;">
+        <h2 id="events-heading">Upcoming Events</h2>
+        <a href="/events" class="btn btn-outline btn-sm">View All</a>
+      </div>
+      <Carousel
+        client:visible
+        cards={featuredEvents.map((e: any) => toCard(e, 'event'))}
+        viewAllLink="/events"
+      />
+    </div>
+  </section>
+
+  <!-- Books Carousel -->
+  <section class="section" aria-labelledby="books-heading">
+    <div class="container">
+      <div class="section-header" style="text-align: left;">
+        <h2 id="books-heading">Books & Resources</h2>
+        <a href="/books" class="btn btn-outline btn-sm">View All</a>
+      </div>
+      <Carousel
+        client:visible
+        cards={featuredBooks.map((b: any) => toCard(b, 'book'))}
+        viewAllLink="/books"
+      />
+    </div>
+  </section>
+
+  <!-- Videos Carousel -->
+  <section class="section" style="background: var(--bg-elevated);" aria-labelledby="videos-heading">
+    <div class="container">
+      <div class="section-header" style="text-align: left;">
+        <h2 id="videos-heading">Latest Videos</h2>
+        <a href="/videos" class="btn btn-outline btn-sm">View All</a>
+      </div>
+      <Carousel
+        client:visible
+        cards={featuredVideos.map((v: any) => toCard(v, 'video'))}
+        viewAllLink="/videos"
+      />
+    </div>
+  </section>
+
+  <!-- Reading Plans & Courses Grid -->
+  <section class="section" aria-labelledby="discipleship-heading">
+    <div class="container">
+      <div class="section-header" style="text-align: left;">
+        <h2 id="discipleship-heading">Discipleship Resources</h2>
+      </div>
+      <div class="grid grid-2" style="margin-bottom: 3rem;">
+        <div class="card" style="padding: 2rem; text-align: center;">
+          <h3 style="margin-bottom: 1rem;">Reading Plans</h3>
+          <p style="color: var(--fg-muted); margin-bottom: 1.5rem;">Biblical reading plans to grow in God's Word daily.</p>
+          <a href="/reading-plans" class="btn btn-primary">Explore Plans</a>
+        </div>
+        <div class="card" style="padding: 2rem; text-align: center;">
+          <h3 style="margin-bottom: 1rem;">E-Courses</h3>
+          <p style="color: var(--fg-muted); margin-bottom: 1.5rem;">Deep-dive courses for spiritual formation and leadership.</p>
+          <a href="/courses" class="btn btn-primary">View Courses</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Newsletter Signup -->
+  <section class="section" style="background: var(--bg-elevated);" aria-labelledby="newsletter-heading">
+    <div class="container">
+      <div class="newsletter newsletter-dual">
+        <NewsletterForm
+          client:visible
+          heading={data?.newsletterForm?.heading || 'Stay Connected'}
+          subtext={data?.newsletterForm?.subtext || 'Receive weekly encouragement, new resource alerts, and ministry updates.'}
+          frequencyOptions={data?.newsletterForm?.frequencyOptions}
+        />
+        <div class="newsletter" style="border-left: 1px solid var(--border); padding-left: 2rem;">
+          <h3 class="footer-heading" style="margin-bottom: 0.5rem;">Partner With Us</h3>
+          <p style="color: var(--fg-muted); margin-bottom: 1.5rem;">{data?.donateCTA || 'Our resources are 100% free, thanks to people like you.'}</p>
+          <a href={data?.donateUrl || '/donate'} class="btn btn-primary" style="width: 100%;">Donate Now</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Footer
+    slot="footer"
+    missionStatement={data?.missionStatement}
+    socialLinks={data?.socialLinks}
+    footerColumns={data?.footerColumns}
+    newsletterForm={data?.newsletterForm}
+    logo={data?.logo}
+  />
+</BaseLayout>

@@ -1,0 +1,30 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+import { sanityClient, queries } from '../sanity/config'
+
+const settings = await sanityClient.fetch(queries.home)
+---
+
+<BaseLayout title="Testimonies" description="Real stories from our community.">
+  <Header slot="header" siteTitle={settings?.siteTitle || 'Pastor Samuel Macharia Ministries'} logo={settings?.logo} navPages={[]} />
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Testimonies</h1>
+      <p class="coming-soon">Coming Soon</p>
+    </div>
+  </section>
+
+  <section class="content">
+    <div class="container">
+      <div class="content-prose">
+        <h2>Coming Soon</h2>
+        <p>We're collecting real stories from our community to inspire and encourage.</p>
+      </div>
+    </div>
+  </section>
+
+  <Footer slot="footer" missionStatement={settings.missionStatement} socialLinks={settings?.socialLinks} footerColumns={settings?.footerColumns} newsletterForm={settings?.newsletterForm} logo={settings?.logo} />
+</BaseLayout>

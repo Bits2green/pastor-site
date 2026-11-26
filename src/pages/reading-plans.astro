@@ -1,0 +1,47 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+import { sanityClient, queries } from '../sanity/config'
+
+const data = await sanityClient.fetch(queries.readingPlans)
+const settings = await sanityClient.fetch(queries.home)
+---
+
+<BaseLayout title="Reading Plans" description="Biblical reading plans from Pastor Samuel Macharia Ministries.">
+  <Header slot="header" siteTitle={settings?.siteTitle || 'Pastor Samuel Macharia Ministries'} logo={settings?.logo} navPages={[]} />
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Reading Plans</h1>
+      <p>Structured plans to help you grow in God's Word daily.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-3">
+        {data?.map((plan: any) => (
+          <article class="card">
+            {plan.coverImage?.asset && (
+              <a href={`/reading-plans/${plan.slug.current}`} class="card-image-link">
+                <img src={`https://cdn.sanity.io/images/${import.meta.env.SANITY_PROJECT_ID}/${import.meta.env.SANITY_DATASET}/${plan.coverImage.asset._ref.replace('image-', '')}?w=600&auto=format`} alt={plan.coverImage.alt || plan.title} class="card-image" loading="lazy" />
+              </a>
+            )}
+            <div class="card-content">
+              <span class="badge">{plan.durationDays} Days</span>
+              <h3 class="card-title"><a href={`/reading-plans/${plan.slug.current}`}>{plan.title}</a></h3>
+              {plan.description && <p class="card-description">{plan.description}</p>}
+              <div style="display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap;">
+                {plan.downloadUrl && <a href={plan.downloadUrl} class="btn btn-primary btn-sm" target="_blank" rel="noopener">Download PDF</a>}
+                <a href={`/reading-plans/${plan.slug.current}`} class="btn btn-outline btn-sm">View Plan</a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Footer slot="footer" missionStatement={settings?.missionStatement} socialLinks={settings?.socialLinks} footerColumns={settings?.footerColumns} newsletterForm={settings?.newsletterForm} logo={settings?.logo} />
+</BaseLayout>

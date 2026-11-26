@@ -1,0 +1,96 @@
+---
+interface Props {
+  featured?: {
+    _type: string
+    title: string
+    slug: { current: string }
+    coverImage?: any
+    description?: string
+    videoUrl?: string
+    audioUrl?: string
+    purchaseUrl?: string
+    freeDownloadUrl?: string
+    enrollmentUrl?: string
+    isFree?: boolean
+    downloadUrl?: string
+    durationDays?: number
+  }
+  ctas?: Array<{ text: string; url: string; variant?: string }>
+}
+
+const { featured, ctas = [] } = Astro.props
+
+const featuredUrl = featured?._type === 'sermon' ? `/sermons/${featured.slug.current}`
+  : featured?._type === 'book' ? `/books/${featured.slug.current}`
+  : featured?._type === 'course' ? `/courses/${featured.slug.current}`
+  : featured?._type === 'readingPlan' ? `/reading-plans/${featured.slug.current}`
+  : '#'
+
+const badgeText = featured?._type === 'sermon' ? 'Featured Sermon'
+  : featured?._type === 'book' ? 'Featured Book'
+  : featured?._type === 'course' ? 'Featured Course'
+  : featured?._type === 'readingPlan' ? 'Featured Reading Plan'
+  : 'Featured Resource'
+
+const featuredImage = featured?.coverImage?.asset
+  ? `https://cdn.sanity.io/images/${import.meta.env.SANITY_PROJECT_ID}/${import.meta.env.SANITY_DATASET}/${featured.coverImage.asset._ref.replace('image-', '')}?w=1200&auto=format`
+  : '/images/hero-placeholder.jpg'
+---
+
+<section class="hero" aria-labelledby="hero-title">
+  <div class="hero-bg">
+    {featured?.coverImage && (
+      <img src={featuredImage} alt="" class="hero-bg-image" aria-hidden="true" />
+    )}
+  </div>
+  <div class="container">
+    <div class="hero-content">
+      {featured && (
+        <span class="badge hero-badge">{badgeText}</span>
+      )}
+      <h1 id="hero-title" class="hero-title">
+        {featured?.title || 'Welcome to Pastor Samuel Macharia Ministries'}
+      </h1>
+      {featured?.description && (
+        <p class="hero-description">{featured.description}</p>
+      )}
+      <div class="hero-ctas">
+        {ctas.length > 0 ? (
+          ctas.map((cta, i) => (
+            <a href={cta.url} class={`btn ${cta.variant === 'secondary' ? 'btn-secondary' : cta.variant === 'outline' ? 'btn-outline' : 'btn-primary'}`} key={i}>
+              {cta.text}
+            </a>
+          ))
+        ) : featured && (
+          <>
+            {featured._type === 'sermon' && (
+              <>
+                {featured.videoUrl && <a href={featured.videoUrl} class="btn btn-primary" target="_blank" rel="noopener">Watch Now</a>}
+                {featured.audioUrl && <a href={featured.audioUrl} class="btn btn-secondary">Listen</a>}
+                <a href={featuredUrl} class="btn btn-outline">Notes</a>
+              </>
+            )}
+            {featured._type === 'book' && (
+              <>
+                {featured.purchaseUrl && <a href={featured.purchaseUrl} class="btn btn-primary" target="_blank" rel="noopener">Get the Book</a>}
+                {featured.freeDownloadUrl && <a href={featured.freeDownloadUrl} class="btn btn-secondary">Free Download</a>}
+              </>
+            )}
+            {featured._type === 'course' && (
+              <>
+                {featured.enrollmentUrl && <a href={featured.enrollmentUrl} class={`btn ${featured.isFree ? 'btn-primary' : 'btn-secondary'}`} target="_blank" rel="noopener">{featured.isFree ? 'Enroll Free' : 'Enroll Now'}</a>}
+                <a href={featuredUrl} class="btn btn-outline">Learn More</a>
+              </>
+            )}
+            {featured._type === 'readingPlan' && (
+              <>
+                {featured.downloadUrl && <a href={featured.downloadUrl} class="btn btn-primary" target="_blank" rel="noopener">Download Plan</a>}
+                <a href={featuredUrl} class="btn btn-outline">View Details</a>
+              </>
+            )}
+          </>
+        )}
+      </div>
+    </div>
+  </div>
+</section>

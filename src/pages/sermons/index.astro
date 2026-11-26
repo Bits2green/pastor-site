@@ -1,0 +1,50 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Header from '../../components/Header.astro'
+import Footer from '../../components/Footer.astro'
+import { sanityClient, queries } from '../../sanity/config'
+
+const data = await sanityClient.fetch(queries.sermons)
+const settings = await sanityClient.fetch(queries.home)
+---
+
+<BaseLayout title="Sermons" description="Browse all sermons from Pastor Samuel Macharia Ministries.">
+  <Header slot="header" siteTitle={settings?.siteTitle || 'Pastor Samuel Macharia Ministries'} logo={settings?.logo} navPages={[]} />
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Sermons</h1>
+      <p>Biblical teaching to equip and encourage your walk with Christ.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-3">
+        {data?.map((sermon: any) => (
+          <article class="card">
+            {sermon.coverImage?.asset && (
+              <a href={`/sermons/${sermon.slug.current}`} class="card-image-link">
+                <img src={`https://cdn.sanity.io/images/${import.meta.env.SANITY_PROJECT_ID}/${import.meta.env.SANITY_DATASET}/${sermon.coverImage.asset._ref.replace('image-', '')}?w=600&auto=format`} alt={sermon.coverImage.alt || sermon.title} class="card-image" loading="lazy" />
+              </a>
+            )}
+            <div class="card-content">
+              <span class="badge">{new Date(sermon.date).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+              <h3 class="card-title"><a href={`/sermons/${sermon.slug.current}`}>{sermon.title}</a></h3>
+              {sermon.speaker && <p class="card-meta">{sermon.speaker}</p>}
+              {sermon.scripture && <p class="card-meta">{sermon.scripture}</p>}
+              {sermon.description && <p class="card-description">{sermon.description}</p>}
+              <div style="display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap;">
+                {sermon.videoUrl && <a href={sermon.videoUrl} class="btn btn-primary btn-sm" target="_blank" rel="noopener">Watch</a>}
+                {sermon.audioUrl && <a href={sermon.audioUrl} class="btn btn-secondary btn-sm">Listen</a>}
+                <a href={`/sermons/${sermon.slug.current}`} class="btn btn-outline btn-sm">Notes</a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Footer slot="footer" missionStatement={settings?.missionStatement} socialLinks={settings?.socialLinks} footerColumns={settings?.footerColumns} newsletterForm={settings?.newsletterForm} logo={settings?.logo} />
+</BaseLayout>

@@ -1,0 +1,39 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+
+const settings = { missionStatement: 'Equipping believers to walk in the fullness of Christ through biblical teaching, discipleship resources, and Spirit-led community.' }
+---
+
+<BaseLayout title="Terms of Service" description="Terms of service for Pastor Samuel Macharia Ministries website.">
+  <Header slot="header" siteTitle="Pastor Samuel Macharia Ministries" logo={undefined} navPages={[]} />
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Terms of Service</h1>
+    </div>
+  </section>
+
+  <section class="content">
+    <div class="container">
+      <div class="content-prose">
+        <p>Last updated: {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
+
+        <h2>Use of Website</h2>
+        <p>You agree to use this website in accordance with all applicable laws and regulations. You may not use this site for any unlawful purpose.</p>
+
+        <h2>Content</h2>
+        <p>All content on this website, including text, graphics, images, and software, is the property of Pastor Samuel Macharia Ministries or its licensors and is protected by copyright and intellectual property laws.</p>
+
+        <h2>Disclaimer</h2>
+        <p>The content provided on this website is for informational and educational purposes. It does not constitute professional theological advice or medical advice.</p>
+
+        <h2>Contact</h2>
+        <p>If you have questions about these terms, please <a href="/contact">contact us</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <Footer slot="footer" missionStatement={settings.missionStatement} socialLinks={[]} footerColumns={[]} newsletterForm={undefined} />
+</BaseLayout>

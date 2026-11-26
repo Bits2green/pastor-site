@@ -1,0 +1,48 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Header from '../../components/Header.astro'
+import Footer from '../../components/Footer.astro'
+import { sanityClient, queries } from '../../sanity/config'
+
+const data = await sanityClient.fetch(queries.books)
+const settings = await sanityClient.fetch(queries.home)
+---
+
+<BaseLayout title="Books & Resources" description="Books and resources from Pastor Samuel Macharia Ministries.">
+  <Header slot="header" siteTitle={settings?.siteTitle || 'Pastor Samuel Macharia Ministries'} logo={settings?.logo} navPages={[]} />
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Books & Resources</h1>
+      <p>Tools to help you grow in faith, walk in freedom, and lead with purpose.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-4">
+        {data?.map((book: any) => (
+          <article class="card">
+            {book.coverImage?.asset && (
+              <a href={`/books/${book.slug.current}`} class="card-image-link">
+                <img src={`https://cdn.sanity.io/images/${import.meta.env.SANITY_PROJECT_ID}/${import.meta.env.SANITY_DATASET}/${book.coverImage.asset._ref.replace('image-', '')}?w=600&auto=format`} alt={book.coverImage.alt || book.title} class="card-image" loading="lazy" style="aspect-ratio: 3 / 4;" />
+              </a>
+            )}
+            <div class="card-content">
+              <h3 class="card-title"><a href={`/books/${book.slug.current}`}>{book.title}</a></h3>
+              {book.subtitle && <p class="card-meta" style="font-style: italic;">{book.subtitle}</p>}
+              {book.description && <p class="card-description">{book.description}</p>}
+              <div style="display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap;">
+                {book.purchaseUrl && <a href={book.purchaseUrl} class="btn btn-primary btn-sm" target="_blank" rel="noopener">Get Book</a>}
+                {book.freeDownloadUrl && <a href={book.freeDownloadUrl} class="btn btn-secondary btn-sm" target="_blank" rel="noopener">Free Download</a>}
+                <a href={`/books/${book.slug.current}`} class="btn btn-outline btn-sm">Details</a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Footer slot="footer" missionStatement={settings?.missionStatement} socialLinks={settings?.socialLinks} footerColumns={settings?.footerColumns} newsletterForm={settings?.newsletterForm} logo={settings?.logo} />
+</BaseLayout>

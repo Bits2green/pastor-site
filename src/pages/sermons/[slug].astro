@@ -1,0 +1,84 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Header from '../../components/Header.astro'
+import Footer from '../../components/Footer.astro'
+import { sanityClient, queries } from '../../sanity/config'
+
+export async function getStaticPaths() {
+  const sermons = await sanityClient.fetch(queries.sermons)
+  return sermons.map((sermon: any) => ({
+    params: { slug: sermon.slug.current },
+    props: { sermon },
+  }))
+}
+
+const { sermon } = Astro.props
+const settings = await sanityClient.fetch(queries.home)
+---
+
+<BaseLayout
+  title={sermon?.title || 'Sermon'}
+  description={sermon?.description || 'Sermon from Pastor Samuel Macharia Ministries.'}
+  image={sermon?.coverImage?.asset ? `https://cdn.sanity.io/images/${import.meta.env.SANITY_PROJECT_ID}/${import.meta.env.SANITY_DATASET}/${sermon.coverImage.asset._ref.replace('image-', '')}?w=1200&auto=format` : undefined}
+  type="article"
+  publishedTime={sermon?.date}
+  tags={sermon?.tags}
+>
+  <Header slot="header" siteTitle={settings?.siteTitle || 'Pastor Samuel Macharia Ministries'} logo={settings?.logo} navPages={[]} />
+
+  <article class="page-hero" style="padding-top: 8rem;">
+    <div class="container">
+      <span class="badge" style="margin-bottom: 1rem;">{new Date(sermon.date).toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}</span>
+      <h1>{sermon.title}</h1>
+      {sermon.speaker && <p style="color: var(--fg-muted); margin-top: 0.5rem;">{sermon.speaker}</p>}
+      {sermon.scripture && <p style="color: var(--accent); margin-top: 0.5rem; font-weight: 500;">{sermon.scripture}</p>}
+      {sermon.series && <p style="color: var(--fg-muted); margin-top: 0.5rem;">Series: {sermon.series}</p>}
+    </div>
+  </article>
+
+  <section class="content">
+    <div class="container">
+      <div class="content-prose">
+        {sermon.coverImage?.asset && (
+          <img src={`https://cdn.sanity.io/images/${import.meta.env.SANITY_PROJECT_ID}/${import.meta.env.SANITY_DATASET}/${sermon.coverImage.asset._ref.replace('image-', '')}?w=1200&auto=format`} alt={sermon.coverImage.alt || sermon.title} style="border-radius: var(--radius-lg); margin-bottom: 2rem;" />
+        )}
+
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border);">
+          {sermon.videoUrl && <a href={sermon.videoUrl} class="btn btn-primary" target="_blank" rel="noopener">Watch Video</a>}
+          {sermon.audioUrl && <a href={sermon.audioUrl} class="btn btn-secondary" target="_blank" rel="noopener">Listen Audio</a>}
+        </div>
+
+        {sermon.description && (
+          <div style="font-size: 1.125rem; color: var(--fg-muted); line-height: 1.75; margin-bottom: 2rem; padding: 1.5rem; background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border);">
+            {sermon.description}
+          </div>
+        )}
+
+        {sermon.content && sermon.content.length > 0 && (
+          <div class="sermon-content" set:html={sermon.content.map((block: any) => {
+            if (block._type === 'block') {
+              const style = block.style || 'normal'
+              const text = block.children?.map((c: any) => c.text).join('') || ''
+              if (style === 'h2') return `<h2>${text}</h2>`
+              if (style === 'h3') return `<h3>${text}</h3>`
+              if (style === 'blockquote') return `<blockquote>${text}</blockquote>`
+              return `<p>${text}</p>`
+            }
+            return ''
+          }).join('')} />
+        )}
+
+        {sermon.tags && sermon.tags.length > 0 && (
+          <div style="margin-top: 3rem; padding-top: 2rem; border-top: 1px solid var(--border);">
+            <strong style="margin-right: 0.5rem;">Tags:</strong>
+            {sermon.tags.map((tag: string) => (
+              <span class="badge" style="margin-right: 0.5rem;">{tag}</span>
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <Footer slot="footer" missionStatement={settings?.missionStatement} socialLinks={settings?.socialLinks} footerColumns={settings?.footerColumns} newsletterForm={settings?.newsletterForm} logo={settings?.logo} />
+</BaseLayout>

@@ -1,0 +1,33 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+import { sanityClient, queries } from '../sanity/config'
+
+const settings = await sanityClient.fetch(queries.home)
+---
+
+<BaseLayout title="About" description="About Pastor Samuel Macharia Ministries.">
+  <Header slot="header" siteTitle={settings?.siteTitle || 'Pastor Samuel Macharia Ministries'} logo={settings?.logo} navPages={[]} />
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>About</h1>
+      <p>Learn more about our ministry and mission.</p>
+    </div>
+  </section>
+
+  <section class="content">
+    <div class="container">
+      <div class="content-prose">
+        <h2>Who We Are</h2>
+        <p>Pastor Samuel Macharia Ministries is dedicated to equipping believers through biblical teaching, discipleship resources, and spiritual formation.</p>
+
+        <h2>Our Mission</h2>
+        <p>{settings?.missionStatement || 'Equipping believers to walk in the fullness of Christ through biblical teaching, discipleship resources, and Spirit-led community.'}</p>
+      </div>
+    </div>
+  </section>
+
+  <Footer slot="footer" missionStatement={settings?.missionStatement} socialLinks={settings?.socialLinks} footerColumns={settings?.footerColumns} newsletterForm={settings?.newsletterForm} logo={settings?.logo} />
+</BaseLayout>

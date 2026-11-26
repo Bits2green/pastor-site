@@ -1,0 +1,113 @@
+---
+interface Props {
+  missionStatement?: string
+  socialLinks?: Array<{ platform: string; url: string }>
+  footerColumns?: Array<{ heading: string; links: Array<{ text: string; url: string }> }>
+  newsletterForm?: {
+    heading: string
+    subtext: string
+    frequencyOptions: Array<{ value: string; label: string }>
+  }
+  logo?: any
+}
+
+const {
+  missionStatement = 'Disciplining nations through biblical teaching, prayer, and Spirit-led community.',
+  socialLinks = [],
+  footerColumns = [],
+  newsletterForm = {
+    heading: 'Stay Connected',
+    subtext: 'Receive weekly encouragement, new resource alerts, and ministry updates.',
+    frequencyOptions: [
+      { value: 'weekly', label: 'Weekly Digest' },
+      { value: 'daily', label: 'Daily Devotional' },
+      { value: 'events', label: 'Event Announcements' },
+    ],
+  },
+  logo,
+} = Astro.props
+
+const socialIcons: Record<string, string> = {
+  youtube: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12 9.545 15.568z"/></svg>',
+  instagram: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line></svg>',
+  facebook: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/></svg>',
+  twitter: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>',
+  tiktok: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12.522,1.794c-0.176,0.776-0.304,1.569-0.479,2.347c-0.082,0.352-0.222,0.708-0.265,1.039c-0.199-0.454-0.441-0.91-0.62-1.371c-0.162-0.404-0.362-0.843-0.508-1.293C10.615,2.178,11.556,1.984,12.522,1.794z M18.052,4.877c0.318-0.287,0.547-0.709,0.638-1.118c-0.303,0.578-0.756,1.028-1.189,1.47c-0.021,0.022-0.044,0.044-0.067,0.066c0.599,0.323,1.099,0.887,1.47,1.189C18.586,6.533,18.164,5.164,18.052,4.877z M5.642,8.427c-0.097-0.295-0.138-0.609-0.138-0.923c0,0.387,0.165,0.747,0.322,1.031c-0.538,0.246-1.017,0.64-1.372,1.042c-0.294,0.333-0.432,0.768-0.432,1.221c0,0.611,0.301,1.195,0.762,1.532c0.461,0.338,1.034,0.506,1.62,0.506c0.367,0,0.727-0.047,1.071-0.141c-0.142-0.742-0.094-1.514,0.216-2.167C7.514,9.25,6.629,8.83,5.642,8.427z M11.134,17.539c0.772-0.266,1.395-0.782,1.791-1.425c-0.128-0.048-0.257-0.1-0.389-0.146c-0.171-0.321-0.349-0.602-0.468-0.858c-0.395-0.786-0.583-1.678-0.583-2.607c0-0.599,0.085-1.177,0.236-1.733c0.137-0.493,0.397-0.917,0.735-1.239c0.173-0.166,0.339-0.315,0.498-0.448c-0.583-0.323-1.048-0.826-1.342-1.373c-0.529-0.984-0.822-2.076-0.969-3.189c-0.02-0.138-0.02-0.276-0.02-0.414c1.219,0.04,2.312,0.62,3.233,1.338c-0.02,0.122-0.04,0.244-0.04,0.366c0,1.328,0.44,2.569,1.228,3.598c-0.536,0.187-1.042,0.431-1.507,0.714c-0.56,0.34-1.158,0.592-1.76,0.696c-0.511,0.091-1.038,0.136-1.568,0.136c-0.369,0-0.738-0.019-1.1-0.055C11.63,17.407,11.384,17.476,11.134,17.539z M23.148,8.123c-0.055-0.455-0.212-0.914-0.421-1.307c-0.594-1.129-1.485-2.117-2.641-2.956c0.588-0.39,1.083-0.951,1.472-1.573c0.222-0.352,0.447-0.708,0.485-1.039c-0.939-0.25-1.834-0.445-2.719-0.445c-0.675,0-1.342,0.062-2.018,0.185c0.418,0.655,0.708,1.383,0.887,2.177c-0.756,0.077-1.518,0.219-2.266,0.447c-0.688-0.034-1.373-0.14-2.052-0.237c-0.041,0.081-0.077,0.164-0.116,0.243c0.857,1.029,1.983,1.826,3.241,2.384c-0.419,0.757-1.038,1.418-1.778,1.938c0.125-0.027,0.251-0.047,0.378-0.065c0.086,0.346,0.169,0.696,0.169,1.048c0,1.517-1.013,2.764-2.379,2.993c0.342,0.23,0.703,0.404,1.071,0.536c0.851-0.376,1.567-1.08,2.061-1.934c-0.071,0.265-0.134,0.535-0.176,0.803c0.77,0.253,1.557,0.352,2.347,0.352c0.791,0,1.582-0.099,2.357-0.29C23.388,9.22,23.254,8.677,23.148,8.123z"/></svg>',
+  spotify: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 0C5.374 0 0 5.373 0 12s5.374 12 12 12 12-5.373 12-12S18.626 0 12 0zm5.521 17.34c-.24.36-.66.48-1.02.24C13.5 15.85 11.26 14.5 9.58 14.5c-.72 0-1.38.18-1.98.42-.48.18-.96 0-1.2-.36-.36-.42-.3-.96.06-1.2.3-.18.78-.24 1.14-.12l.12-.06c.96.3 1.92.72 2.94.72 2.22 0 4.08-1.5 4.56-3.42.18-.72 0-1.38-.48-1.74a3.3 3.3 0 00-.42-.3c-.54.6-.96 1.32-1.14 2.1-.24 1.02-.12 2.1.36 3.06.3.54.96.78 1.56.66.36-.06.66-.36.78-.72z"/></svg>',
+  'apple-podcasts': '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M18.317 14.33c-.355-.823-.947-1.517-1.666-2.124.213-.63.33-1.29.33-1.947 0-1.053-.344-1.997-.999-2.719-.72-.784-1.728-1.218-3.086-1.218-1.51 0-2.77.492-3.777 1.304-.58.485-.872 1.085-.872 1.787 0 .697.287 1.3.872 1.794-1.007.812-2.267 1.304-3.777 1.304-1.357 0-2.365-.433-3.086-1.218-.655.722-1 1.665-1 2.719 0 .658.117 1.317.33 1.947-.719.607-1.31 1.3-1.665 2.124C.95 17.776.658 19.598.658 21.35c0 1.13.192 2.05.577 2.76.383.71.95 1.26 1.7 1.65.75.39 1.62.585 2.62.585.724 0 1.414-.09 2.08-.261.31-.078.7-.225 1.17-.52.54-.34.99-.8.99-1.387 0-.525-.345-1.07-.945-1.425C14.91 24.15 15.76 24 16.68 24c1.21 0 2.26.197 3.14.59.878.39 1.45 1.065 1.7 1.65.385-.71.578-1.63.578-2.76 0-1.752-.292-3.575-.875-5.02zM12 3.6c-1.034 0-2.014.264-2.85.79.702.84 1.053 2.034 1.053 3.31 0 1.297-.35 2.477-1.053 3.324.836.52 1.81.785 2.85.785 1.034 0 2.01-.265 2.85-.785.703-.847 1.053-2.027 1.053-3.324 0-1.275-.35-2.47-1.053-3.31-.836-.526-1.816-.79-2.85-.79z"/></svg>',
+  rumble: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.5-9.5H11V9h4.5v1.5zm0-3H11V6h4.5v1.5z"/></svg>',
+  gab: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm3.5-5.5h-3V11h-2V9.5h3V8h2v1.5h3v2z"/></svg>',
+  'truth-social': '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8zm-1-8h2v2h-2zm0-4h2v4h-2z"/></svg>',
+}
+
+function getIcon(platform: string) {
+  return socialIcons[platform.toLowerCase()] || socialIcons.youtube
+}
+---
+
+<footer class="footer" role="contentinfo">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <div class="footer-logo">
+          <a href="/" aria-label="Pastor Samuel Macharia Ministries - Home">
+              {logo?.asset ? (
+                <img src={`https://cdn.sanity.io/images/${import.meta.env.SANITY_PROJECT_ID}/${import.meta.env.SANITY_DATASET}/${logo.asset._ref.replace('image-', '')}?w=180&auto=format`} alt="" style="height: 48px;" />
+              ) : (
+                <img src="/images/logo-kit/stacked-adaptive.svg" alt="" style="height: 48px;" />
+              )}
+            </a>
+        </div>
+        <p class="footer-tagline">{missionStatement}</p>
+        <div class="footer-social" role="list" aria-label="Social media links">
+          {socialLinks.map(link => (
+            <a href={link.url} target="_blank" rel="noopener noreferrer" class="footer-social-link" aria-label={link.platform} role="listitem" set:html={getIcon(link.platform)} />
+          ))}
+        </div>
+      </div>
+
+      {footerColumns.map((column, i) => (
+        <nav aria-labelledby={`footer-col-${i}`}>
+          <h3 id={`footer-col-${i}`} class="footer-heading">{column.heading}</h3>
+          <div class="footer-links">
+            {column.links.map(link => (
+              <a href={link.url} class="footer-link">{link.text}</a>
+            ))}
+          </div>
+        </nav>
+      ))}
+
+      <div>
+        <h3 class="footer-heading">{newsletterForm.heading}</h3>
+        <p style="color: var(--fg-muted); font-size: 0.875rem; margin-bottom: 1rem;">{newsletterForm.subtext}</p>
+        <form class="newsletter-form" action="/api/newsletter" method="POST">
+          <div class="form-group">
+            <label for="email" class="form-label sr-only">Email Address</label>
+            <input type="email" id="email" name="email" class="form-input" placeholder="Email Address" required />
+          </div>
+          <fieldset class="form-group">
+            <legend class="form-label" style="margin-bottom: 0.75rem;">Frequency</legend>
+            <div class="form-checkbox-group">
+              {newsletterForm.frequencyOptions.map(opt => (
+                <label class="form-checkbox-label">
+                  <input type="checkbox" name="frequency" value={opt.value} class="form-checkbox" />
+                  <span>{opt.label}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+          <button type="submit" class="btn btn-primary" style="width: 100%;">Subscribe</button>
+        </form>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p class="footer-copyright">&copy; {new Date().getFullYear()} Pastor Samuel Macharia Ministries. All rights reserved.</p>
+      <div class="footer-links" style="flex-direction: row; gap: 1.5rem;">
+        <a href="/privacy" class="footer-link">Privacy Policy</a>
+        <a href="/terms" class="footer-link">Terms of Service</a>
+        <a href="/contact" class="footer-link">Contact</a>
+      </div>
+    </div>
+  </div>
+</footer>

@@ -1,0 +1,75 @@
+---
+interface Props {
+  siteTitle: string
+  logo?: any
+  navPages?: Array<{ title: string; slug: string }>
+}
+
+const { siteTitle, logo, navPages = [] } = Astro.props
+---
+
+<header class="header" role="banner">
+  <div class="container header-inner">
+    <a href="/" class="logo" aria-label={`${siteTitle} - Home`}>
+      {logo?.asset ? (
+        <img src={`https://cdn.sanity.io/images/${import.meta.env.SANITY_PROJECT_ID}/${import.meta.env.SANITY_DATASET}/${logo.asset._ref.replace('image-', '')}?w=180&auto=format`} alt="" class="logo-img" />
+      ) : (
+        <img src="/images/logo-kit/horizontal-adaptive.svg" alt="" class="logo-img" />
+      )}
+    </a>
+
+    <nav class="nav-desktop" role="navigation" aria-label="Main navigation">
+      <a href="/sermons" class="nav-link">Sermons</a>
+      <a href="/events" class="nav-link">Events</a>
+      <a href="/books" class="nav-link">Books</a>
+      <a href="/videos" class="nav-link">Videos</a>
+      <a href="/reading-plans" class="nav-link">Reading Plans</a>
+      <a href="/courses" class="nav-link">E-Courses</a>
+      {navPages.map(page => (
+        <a href={`/${page.slug.current}`} class="nav-link">{page.title}</a>
+      ))}
+      <a href="/donate" class="nav-link cta">Donate</a>
+    </nav>
+
+    <button class="mobile-menu-btn" aria-label="Toggle menu" aria-expanded="false" aria-controls="main-nav">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="12" x2="21" y2="12"></line>
+        <line x1="3" y1="6" x2="21" y2="6"></line>
+        <line x1="3" y1="18" x2="21" y2="18"></line>
+      </svg>
+    </button>
+
+    <button class="theme-toggle" id="theme-toggle" aria-label="Toggle dark/light mode" aria-pressed="false" title="Toggle theme">
+      <span class="sun-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+      </span>
+      <span class="moon-icon">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+      </span>
+    </button>
+  </div>
+</header>
+
+<script>
+  // Theme toggle logic
+  const themeToggle = document.getElementById('theme-toggle')
+  if (themeToggle) {
+    const getInitialTheme = () => {
+      const saved = localStorage.getItem('theme')
+      if (saved === 'light' || saved === 'dark') return saved
+      return window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark'
+    }
+    const applyTheme = (theme) => {
+      document.documentElement.setAttribute('data-theme', theme)
+      themeToggle.setAttribute('aria-pressed', String(theme === 'light'))
+      themeToggle.setAttribute('aria-label', theme === 'light' ? 'Toggle dark mode' : 'Toggle light mode')
+    }
+    const currentTheme = getInitialTheme()
+    applyTheme(currentTheme)
+    themeToggle.addEventListener('click', () => {
+      const nextTheme = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light'
+      applyTheme(nextTheme)
+      localStorage.setItem('theme', nextTheme)
+    })
+  }
+</script>

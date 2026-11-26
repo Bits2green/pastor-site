@@ -1,0 +1,46 @@
+---
+interface Props {
+  stats?: Array<{ number: string; label: string }>
+  backgroundImage?: any
+  donateCTA?: string
+  donateUrl?: string
+}
+
+const {
+  stats = [
+    { number: '14+', label: 'Nations' },
+    { number: '26', label: 'Translations' },
+    { number: '450K+', label: 'Downloads' },
+    { number: '2M+', label: 'Plans Completed' },
+  ],
+  backgroundImage,
+  donateCTA = 'Our resources are 100% free, thanks to people like you.',
+  donateUrl = '/donate',
+} = Astro.props
+
+const bgImage = backgroundImage?.asset
+  ? `https://cdn.sanity.io/images/${import.meta.env.SANITY_PROJECT_ID}/${import.meta.env.SANITY_DATASET}/${backgroundImage.asset._ref.replace('image-', '')}?w=1600&auto=format`
+  : null
+---
+
+<section class="impact" aria-labelledby="impact-title">
+  {bgImage && (
+    <img src={bgImage} alt="" class="impact-bg" aria-hidden="true" />
+  )}
+  <div class="container">
+    <div class="impact-grid">
+      {stats.map((stat, i) => (
+        <div class="impact-stat" key={i}>
+          <div class="impact-number">{stat.number}</div>
+          <div class="impact-label">{stat.label}</div>
+        </div>
+      ))}
+    </div>
+    {donateCTA && donateUrl && (
+      <div style="text-align: center; margin-top: 3rem;">
+        <p style="color: var(--fg-muted); max-width: 600px; margin: 0 auto 1.5rem;">{donateCTA}</p>
+        <a href={donateUrl} class="btn btn-primary">Partner With Us</a>
+      </div>
+    )}
+  </div>
+</section>

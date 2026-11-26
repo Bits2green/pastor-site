@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+import { sanityClient, queries } from '../sanity/config'
+
+const data = await sanityClient.fetch(queries.courses)
+const settings = await sanityClient.fetch(queries.home)
+---
+
+<BaseLayout title="E-Courses" description="E-courses from Pastor Samuel Macharia Ministries.">
+  <Header slot="header" siteTitle={settings?.siteTitle || 'Pastor Samuel Macharia Ministries'} logo={settings?.logo} navPages={[]} />
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>E-Courses</h1>
+      <p>Deep-dive courses for spiritual formation and leadership development.</p>
+    </div>
+  </section>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid grid-3">
+        {data?.map((course: any) => (
+          <article class="card">
+            {course.coverImage?.asset && (
+              <a href={`/courses/${course.slug.current}`} class="card-image-link">
+                <img src={`https://cdn.sanity.io/images/${import.meta.env.SANITY_PROJECT_ID}/${import.meta.env.SANITY_DATASET}/${course.coverImage.asset._ref.replace('image-', '')}?w=600&auto=format`} alt={course.coverImage.alt || course.title} class="card-image" loading="lazy" />
+              </a>
+            )}
+            <div class="card-content">
+              <div style="display: flex; gap: 0.5rem; margin-bottom: 0.5rem; flex-wrap: wrap;">
+                {course.isFree && <span class="badge">Free</span>}
+                <span class="badge" style="background: var(--border); color: var(--fg);">{course.lessonsCount} Lessons</span>
+                {course.duration && <span class="badge" style="background: var(--border); color: var(--fg);">{course.duration}</span>}
+              </div>
+              <h3 class="card-title"><a href={`/courses/${course.slug.current}`}>{course.title}</a></h3>
+              {course.subtitle && <p class="card-meta">{course.subtitle}</p>}
+              {course.description && <p class="card-description">{course.description}</p>}
+              <div style="display: flex; gap: 0.5rem; margin-top: 1rem; flex-wrap: wrap;">
+                {course.enrollmentUrl && <a href={course.enrollmentUrl} class="btn btn-primary btn-sm" target="_blank" rel="noopener">{course.isFree ? 'Enroll Free' : 'Enroll Now'}</a>}
+                <a href={`/courses/${course.slug.current}`} class="btn btn-outline btn-sm">Details</a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <Footer slot="footer" missionStatement={settings?.missionStatement} socialLinks={settings?.socialLinks} footerColumns={settings?.footerColumns} newsletterForm={settings?.newsletterForm} logo={settings?.logo} />
+</BaseLayout>

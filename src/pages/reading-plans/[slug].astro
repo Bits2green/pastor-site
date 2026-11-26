@@ -1,0 +1,60 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Header from '../../components/Header.astro'
+import Footer from '../../components/Footer.astro'
+import { sanityClient, queries } from '../../sanity/config'
+
+export async function getStaticPaths() {
+  const plans = await sanityClient.fetch(queries.readingPlans)
+  return plans.map((plan: any) => ({
+    params: { slug: plan.slug.current },
+    props: { plan },
+  }))
+}
+
+const { plan } = Astro.props
+const settings = await sanityClient.fetch(queries.home)
+---
+
+<BaseLayout
+  title={plan?.title || 'Reading Plan'}
+  description={plan?.description || 'Reading plan from Pastor Samuel Macharia Ministries.'}
+  image={plan?.coverImage?.asset ? `https://cdn.sanity.io/images/${import.meta.env.SANITY_PROJECT_ID}/${import.meta.env.SANITY_DATASET}/${plan.coverImage.asset._ref.replace('image-', '')}?w=1200&auto=format` : undefined}
+>
+  <Header slot="header" siteTitle={settings?.siteTitle || 'Pastor Samuel Macharia Ministries'} logo={settings?.logo} navPages={[]} />
+
+  <article class="page-hero" style="padding-top: 8rem;">
+    <div class="container">
+      <span class="badge" style="margin-bottom: 1rem;">{plan.durationDays} Day Plan</span>
+      <h1>{plan.title}</h1>
+    </div>
+  </article>
+
+  <section class="content">
+    <div class="container">
+      <div class="content-prose">
+        {plan.coverImage?.asset && (
+          <img src={`https://cdn.sanity.io/images/${import.meta.env.SANITY_PROJECT_ID}/${import.meta.env.SANITY_DATASET}/${plan.coverImage.asset._ref.replace('image-', '')}?w=700&auto=format`} alt={plan.coverImage.alt || plan.title} style="border-radius: var(--radius-lg); margin-bottom: 2rem; max-width: 400px;" />
+        )}
+        {plan.description && <p style="font-size: 1.125rem; color: var(--fg-muted); line-height: 1.75; margin-bottom: 2rem;">{plan.description}</p>}
+        {plan.downloadUrl && (
+          <div style="margin-bottom: 2rem;">
+            <a href={plan.downloadUrl} class="btn btn-primary" target="_blank" rel="noopener">Download PDF</a>
+          </div>
+        )}
+        {plan.scripturePassages && plan.scripturePassages.length > 0 && (
+          <div>
+            <h2>Scripture Passages</h2>
+            <ol style="padding-left: 1.5rem; color: var(--fg-muted); line-height: 2;">
+              {plan.scripturePassages.map((passage: string, i: number) => (
+                <li style="margin-bottom: 0.5rem;">Day {i + 1}: {passage}</li>
+              ))}
+            </ol>
+          </div>
+        )}
+      </div>
+    </div>
+  </section>
+
+  <Footer slot="footer" missionStatement={settings?.missionStatement} socialLinks={settings?.socialLinks} footerColumns={settings?.footerColumns} newsletterForm={settings?.newsletterForm} logo={settings?.logo} />
+</BaseLayout>

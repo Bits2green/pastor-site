@@ -1,0 +1,52 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Header from '../../components/Header.astro'
+import Footer from '../../components/Footer.astro'
+import { sanityClient, queries } from '../../sanity/config'
+
+export async function getStaticPaths() {
+  const courses = await sanityClient.fetch(queries.courses)
+  return courses.map((course: any) => ({
+    params: { slug: course.slug.current },
+    props: { course },
+  }))
+}
+
+const { course } = Astro.props
+const settings = await sanityClient.fetch(queries.home)
+---
+
+<BaseLayout
+  title={course?.title || 'E-Course'}
+  description={course?.description || 'E-course from Pastor Samuel Macharia Ministries.'}
+  image={course?.coverImage?.asset ? `https://cdn.sanity.io/images/${import.meta.env.SANITY_PROJECT_ID}/${import.meta.env.SANITY_DATASET}/${course.coverImage.asset._ref.replace('image-', '')}?w=1200&auto=format` : undefined}
+>
+  <Header slot="header" siteTitle={settings?.siteTitle || 'Pastor Samuel Macharia Ministries'} logo={settings?.logo} navPages={[]} />
+
+  <article class="page-hero" style="padding-top: 8rem;">
+    <div class="container" style="max-width: 700px;">
+      <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem; flex-wrap: wrap;">
+        {course.isFree && <span class="badge">Free Course</span>}
+        {course.duration && <span class="badge" style="background: var(--border); color: var(--fg);">{course.duration}</span>}
+      </div>
+      <h1>{course.title}</h1>
+      {course.subtitle && <p style="color: var(--fg-muted); font-size: 1.25rem; margin-top: 0.5rem;">{course.subtitle}</p>}
+    </div>
+  </article>
+
+  <section class="content">
+    <div class="container">
+      <div class="content-prose">
+        {course.coverImage?.asset && (
+          <img src={`https://cdn.sanity.io/images/${import.meta.env.SANITY_PROJECT_ID}/${import.meta.env.SANITY_DATASET}/${course.coverImage.asset._ref.replace('image-', '')}?w=700&auto=format`} alt={course.coverImage.alt || course.title} style="border-radius: var(--radius-lg); margin-bottom: 2rem; max-width: 400px; margin-left: auto; margin-right: auto;" />
+        )}
+        {course.description && <p style="font-size: 1.125rem; color: var(--fg-muted); line-height: 1.75; margin-bottom: 2rem;">{course.description}</p>}
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap;">
+          {course.enrollmentUrl && <a href={course.enrollmentUrl} class="btn btn-primary" target="_blank" rel="noopener">{course.isFree ? 'Enroll Free' : 'Enroll Now'}</a>}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Footer slot="footer" missionStatement={settings?.missionStatement} socialLinks={settings?.socialLinks} footerColumns={settings?.footerColumns} newsletterForm={settings?.newsletterForm} logo={settings?.logo} />
+</BaseLayout>

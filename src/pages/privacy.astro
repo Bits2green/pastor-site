@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+
+const settings = { missionStatement: 'Equipping believers to walk in the fullness of Christ through biblical teaching, discipleship resources, and Spirit-led community.' }
+---
+
+<BaseLayout title="Privacy Policy" description="Privacy policy for Pastor Samuel Macharia Ministries website.">
+  <Header slot="header" siteTitle="Pastor Samuel Macharia Ministries" logo={undefined} navPages={[]} />
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Privacy Policy</h1>
+    </div>
+  </section>
+
+  <section class="content">
+    <div class="container">
+      <div class="content-prose">
+        <p>Last updated: {new Date().toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>
+
+        <h2>Information We Collect</h2>
+        <p>We collect email addresses when you subscribe to our newsletter, and contact information when you send us messages through the contact form.</p>
+
+        <h2>How We Use Information</h2>
+        <p>We use your information to send you ministry updates, newsletters, and respond to inquiries you submit to us.</p>
+
+        <h2>Newsletter Frequency Options</h2>
+        <p>When you subscribe, you may choose your preferred frequency: Weekly Digest, Daily Devotional, or Event Announcements.</p>
+
+        <h2>Third-Party Services</h2>
+        <p>Our newsletter and donation systems may use third-party services that process your information according to their own privacy policies.</p>
+
+        <h2>Contact</h2>
+        <p>If you have questions about this policy, please <a href="/contact">contact us</a>.</p>
+      </div>
+    </div>
+  </section>
+
+  <Footer slot="footer" missionStatement={settings.missionStatement} socialLinks={[]} footerColumns={[]} newsletterForm={undefined} />
+</BaseLayout>

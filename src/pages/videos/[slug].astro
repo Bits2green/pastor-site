@@ -1,0 +1,54 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Header from '../../components/Header.astro'
+import Footer from '../../components/Footer.astro'
+import { sanityClient, queries } from '../../sanity/config'
+
+export async function getStaticPaths() {
+  const videos = await sanityClient.fetch(queries.videos)
+  return videos.map((video: any) => ({
+    params: { slug: video.slug.current },
+    props: { video },
+  }))
+}
+
+const { video } = Astro.props
+const settings = await sanityClient.fetch(queries.home)
+---
+
+<BaseLayout
+  title={video?.title || 'Video'}
+  description={video?.description || 'Video teaching from Pastor Samuel Macharia Ministries.'}
+  image={video?.thumbnail?.asset ? `https://cdn.sanity.io/images/${import.meta.env.SANITY_PROJECT_ID}/${import.meta.env.SANITY_DATASET}/${video.thumbnail.asset._ref.replace('image-', '')}?w=1200&auto=format` : undefined}
+  type="video"
+  publishedTime={video?.publishedAt}
+>
+  <Header slot="header" siteTitle={settings?.siteTitle || 'Pastor Samuel Macharia Ministries'} logo={settings?.logo} navPages={[]} />
+
+  <article class="page-hero" style="padding-top: 8rem; text-align: center;">
+    <div class="container">
+      <span class="badge" style="margin-bottom: 1rem;">Video Teaching</span>
+      <h1>{video.title}</h1>
+      {video.series && <p style="color: var(--fg-muted); margin-top: 0.5rem;">{video.series}</p>}
+      {video.publishedAt && <p style="color: var(--fg-muted); margin-top: 0.25rem;">{new Date(video.publishedAt).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</p>}
+    </div>
+  </article>
+
+  <section class="content">
+    <div class="container">
+      <div class="content-prose">
+        <div style="aspect-ratio: 16 / 9; background: #0a0a0a; border-radius: var(--radius-lg); overflow: hidden; margin-bottom: 2rem; position: relative;">
+          <iframe src={`https://www.youtube.com/embed/${video.youtubeId}?rel=0`} title={video.title} frameBorder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowFullScreen style="width: 100%; height: 100%; border: none;" />
+        </div>
+        {video.description && <p style="font-size: 1.125rem; color: var(--fg-muted); line-height: 1.75; margin-bottom: 2rem;">{video.description}</p>}
+        <div style="margin-bottom: 2rem;">
+          <strong style="margin-right: 0.5rem;">Duration:</strong>
+          <span style="color: var(--fg-muted);">{video.duration}</span>
+        </div>
+        <a href={`https://youtube.com/watch?v=${video.youtubeId}`} class="btn btn-primary" target="_blank" rel="noopener">Watch on YouTube</a>
+      </div>
+    </div>
+  </section>
+
+  <Footer slot="footer" missionStatement={settings?.missionStatement} socialLinks={settings?.socialLinks} footerColumns={settings?.footerColumns} newsletterForm={settings?.newsletterForm} logo={settings?.logo} />
+</BaseLayout>

@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <!-- Emerald gradient for text -->
+    <linearGradient id="emeraldGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#064E3B"/>
+      <stop offset="50%" stop-color="#10B981"/>
+      <stop offset="100%" stop-color="#34D399"/>
+    </linearGradient>
+    <radialGradient id="innerGlow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.3"/>
+      <stop offset="70%" stop-color="#10B981" stop-opacity="0.1"/>
+      <stop offset="100%" stop-color="#064E3B" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="highlight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer ring - emerald accent (works on both themes) -->
+  <circle cx="128" cy="128" r="120" fill="none" stroke="url(#emeraldGradient)" stroke-width="4"/>
+
+  <!-- Inner ring -->
+  <circle cx="128" cy="128" r="112" fill="none" stroke="#0F172A" stroke-width="2"/>
+
+  <!-- Main medallion background - semi-transparent so it adapts -->
+  <circle cx="128" cy="128" r="104" fill="#020617" opacity="0.85"/>
+
+  <!-- Inner glow -->
+  <circle cx="128" cy="128" r="100" fill="url(#innerGlow)"/>
+
+  <!-- Subtle top highlight -->
+  <path d="M28 128 C28 72, 228 72, 228 128" fill="none" stroke="url(#highlight)" stroke-width="4" stroke-linecap="round"/>
+
+  <!-- Cinzel-style "SM" monogram - gradient emerald -->
+  <text x="128" y="146" font-family="Cinzel, Georgia, serif" font-weight="700" font-size="72"
+        fill="url(#emeraldGradient)" text-anchor="middle" dominant-baseline="central"
+        letter-spacing="4">SM</text>
+
+  <!-- "SOLDOUT" - bright emerald, works on both -->
+  <text x="128" y="192" font-family="Cinzel, Georgia, serif" font-weight="600" font-size="14"
+        fill="#34D399" text-anchor="middle" dominant-baseline="central"
+        letter-spacing="3">SOLDOUT</text>
+
+  <!-- "MINISTRY" - dimmer emerald -->
+  <text x="128" y="212" font-family="Cinzel, Georgia, serif" font-weight="500" font-size="11"
+        fill="#34D399" text-anchor="middle" dominant-baseline="central"
+        letter-spacing="2" opacity="0.7">MINISTRY</text>
+
+  <!-- Bottom decorative dots -->
+  <circle cx="114" cy="228" r="2" fill="#10B981" opacity="0.6"/>
+  <circle cx="128" cy="228" r="2.5" fill="#34D399" opacity="0.8"/>
+  <circle cx="142" cy="228" r="2" fill="#10B981" opacity="0.6"/>
+</svg>

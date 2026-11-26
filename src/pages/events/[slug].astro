@@ -1,0 +1,79 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro'
+import Header from '../../components/Header.astro'
+import Footer from '../../components/Footer.astro'
+import { sanityClient, queries } from '../../sanity/config'
+
+export async function getStaticPaths() {
+  const events = await sanityClient.fetch(queries.events)
+  return events.map((event: any) => ({
+    params: { slug: event.slug.current },
+    props: { event },
+  }))
+}
+
+const { event } = Astro.props
+const settings = await sanityClient.fetch(queries.home)
+const startDate = new Date(event.startDate)
+const endDate = event.endDate ? new Date(event.endDate) : null
+---
+
+<BaseLayout
+  title={event?.title || 'Event'}
+  description={event?.description || 'Event from Pastor Samuel Macharia Ministries.'}
+  image={event?.coverImage?.asset ? `https://cdn.sanity.io/images/${import.meta.env.SANITY_PROJECT_ID}/${import.meta.env.SANITY_DATASET}/${event.coverImage.asset._ref.replace('image-', '')}?w=1200&auto=format` : undefined}
+  type="article"
+  publishedTime={event?.startDate}
+>
+  <Header slot="header" siteTitle={settings?.siteTitle || 'Pastor Samuel Macharia Ministries'} logo={settings?.logo} navPages={[]} />
+
+  <article class="page-hero" style="padding-top: 8rem;">
+    <div class="container">
+      <span class="badge" style="margin-bottom: 1rem;">
+        {startDate.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+        {endDate && ` – ${endDate.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}`}
+      </span>
+      <h1>{event.title}</h1>
+      <p style="color: var(--fg-muted); margin-top: 0.5rem;">
+        {event.location}{event.isOnline && ' • Online Event'}
+      </p>
+    </div>
+  </article>
+
+  <section class="content">
+    <div class="container">
+      <div class="content-prose">
+        {event.coverImage?.asset && (
+          <img src={`https://cdn.sanity.io/images/${import.meta.env.SANITY_PROJECT_ID}/${import.meta.env.SANITY_DATASET}/${event.coverImage.asset._ref.replace('image-', '')}?w=1200&auto=format`} alt={event.coverImage.alt || event.title} style="border-radius: var(--radius-lg); margin-bottom: 2rem;" />
+        )}
+
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: 2rem; padding-bottom: 2rem; border-bottom: 1px solid var(--border);">
+          {event.registrationUrl && <a href={event.registrationUrl} class="btn btn-primary" target="_blank" rel="noopener">Register Now</a>}
+          {event.isOnline && event.onlineUrl && <a href={event.onlineUrl} class="btn btn-secondary" target="_blank" rel="noopener">Join Online</a>}
+        </div>
+
+        {event.description && (
+          <div style="font-size: 1.125rem; color: var(--fg-muted); line-height: 1.75; margin-bottom: 2rem; padding: 1.5rem; background: var(--bg-card); border-radius: var(--radius-md); border: 1px solid var(--border);">
+            {event.description}
+          </div>
+        )}
+
+        {event.content && event.content.length > 0 && (
+          <div set:html={event.content.map((block: any) => {
+            if (block._type === 'block') {
+              const style = block.style || 'normal'
+              const text = block.children?.map((c: any) => c.text).join('') || ''
+              if (style === 'h2') return `<h2>${text}</h2>`
+              if (style === 'h3') return `<h3>${text}</h3>`
+              if (style === 'blockquote') return `<blockquote>${text}</blockquote>`
+              return `<p>${text}</p>`
+            }
+            return ''
+          }).join('')} />
+        )}
+      </div>
+    </div>
+  </section>
+
+  <Footer slot="footer" missionStatement={settings?.missionStatement} socialLinks={settings?.socialLinks} footerColumns={settings?.footerColumns} newsletterForm={settings?.newsletterForm} logo={settings?.logo} />
+</BaseLayout>

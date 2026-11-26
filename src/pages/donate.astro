@@ -1,0 +1,38 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro'
+import Header from '../components/Header.astro'
+import Footer from '../components/Footer.astro'
+import { sanityClient, queries } from '../sanity/config'
+
+const settings = await sanityClient.fetch(queries.home)
+---
+
+<BaseLayout title="Donate" description="Partner with Pastor Samuel Macharia Ministries.">
+  <Header slot="header" siteTitle={settings?.siteTitle || 'Pastor Samuel Macharia Ministries'} logo={settings?.logo} navPages={[]} />
+
+  <section class="page-hero">
+    <div class="container">
+      <h1>Partner With Us</h1>
+      <p>{settings?.donateCTA || 'Our resources are 100% free, thanks to people like you.'}</p>
+    </div>
+  </section>
+
+  <section class="content">
+    <div class="container">
+      <div class="content-prose">
+        <p>Your generosity makes it possible for us to provide free biblical resources, sermons, courses, and discipleship materials to people around the world. Every gift, large or small, helps expand the reach of the Gospel.</p>
+
+        <div style="margin: 2rem 0; padding: 2rem; background: var(--bg-card); border-radius: var(--radius-lg); border: 1px solid var(--border); text-align: center;">
+          <h3 style="margin-bottom: 1rem;">Give Online</h3>
+          <p style="color: var(--fg-muted); margin-bottom: 1.5rem;">Your donation is secure and tax-deductible.</p>
+          <a href="https://soldoutministry.church" class="btn btn-primary btn-lg" target="_blank" rel="noopener">Donate Now</a>
+        </div>
+
+        <h2>Other Ways to Give</h2>
+        <p>If you prefer to give by mail or have questions about partnership opportunities, please <a href="/contact">contact us</a> directly.</p>
+      </div>
+    </div>
+  </section>
+
+  <Footer slot="footer" missionStatement={settings?.missionStatement} socialLinks={settings?.socialLinks} footerColumns={settings?.footerColumns} newsletterForm={settings?.newsletterForm} logo={settings?.logo} />
+</BaseLayout>
